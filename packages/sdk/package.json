@@ -1,0 +1,11 @@
+{
+  "name": "@flagdeck/sdk",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": { ".": "./src/index.js" },
+  "dependencies": {
+    "@flagdeck/shared": "*",
+    "socket.io-client": "^4.8.0"
+  }
+}

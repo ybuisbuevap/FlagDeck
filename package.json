@@ -1,0 +1,18 @@
+{
+  "name": "flagdeck",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "workspaces": ["packages/*", "backend", "frontend", "demo-shop"],
+  "scripts": {
+    "db:up": "docker compose up -d db",
+    "migrate": "npm run migrate -w backend",
+    "seed": "npm run seed -w backend",
+    "dev:backend": "npm run dev -w backend",
+    "dev:frontend": "npm run dev -w frontend",
+    "dev:shop": "npm run dev -w demo-shop",
+    "build": "npm run build -w frontend",
+    "test": "npm test -w packages/shared && npm test -w backend"
+  },
+  "devDependencies": { "vitest": "^3.0.0" }
+}

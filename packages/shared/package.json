@@ -1,0 +1,8 @@
+{
+  "name": "@flagdeck/shared",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "src/evaluate.js",
+  "exports": { ".": "./src/evaluate.js" },
+  "scripts": { "test": "vitest run" }
+}
