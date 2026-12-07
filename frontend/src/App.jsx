@@ -11,10 +11,26 @@ import {
 import { io } from "socket.io-client";
 import { API_URL, getToken, setToken, gql } from "./api.js";
 import { useGuard } from "./hooks/useGuard.js";
+
 import Login from "./pages/Login.jsx";
 import FlagsView from "./pages/Flags.jsx";
 import KeysView from "./pages/Keys.jsx";
 import AuditView from "./pages/Audit.jsx";
+
+import "./preview.css";
+
+
+// ================= DEMO SHOP CONFIG =================
+
+const DEMO_SHOP_URL =
+  import.meta.env.VITE_DEMO_SHOP_URL ||
+  (
+    import.meta.env.DEV
+      ? "http://localhost:3000"
+      : "https://flagdeck-demo-shop.onrender.com"
+  );
+
+const DEMO_SCOPE = "default:production";
 
 const environments = [
   {
@@ -89,6 +105,34 @@ function Icon({ name, size = 18 }) {
         <path d="m17.65 17.65 1.42 1.42" />
         <path d="m4.93 19.07 1.42-1.42" />
         <path d="m17.65 6.35 1.42-1.42" />
+      </>
+    ),
+
+    external: (
+      <>
+        <path d="M13 5h6v6" />
+        <path d="m19 5-9 9" />
+        <path d="M19 13v6H5V5h6" />
+      </>
+    ),
+
+    panel: (
+      <>
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <path d="M14 4v16" />
+      </>
+    ),
+
+    close: (
+      <path d="m6 6 12 12M18 6 6 18" />
+    ),
+
+    refresh: (
+      <>
+        <path d="M20 7v5h-5" />
+        <path d="M4 17v-5h5" />
+        <path d="M6 8a7 7 0 0 1 12-2l2 6" />
+        <path d="M4 12l2 6a7 7 0 0 0 12-2" />
       </>
     )
   };
@@ -304,7 +348,6 @@ function Dropdown({
             }
           }}
         >
-
           <span className={`dropdown-icon ${type}`}>
             <Icon name={iconName} size={20} />
           </span>
@@ -346,7 +389,6 @@ function Dropdown({
             role="listbox"
             aria-labelledby={labelId}
           >
-
             <div
               className="dropdown-menu-heading"
               aria-hidden="true"
@@ -374,7 +416,6 @@ function Dropdown({
                   handleOptionKey(e, index)
                 }
               >
-
                 <span className="option-icon">
                   {option.color ? (
                     <span
@@ -412,6 +453,231 @@ function Dropdown({
 
       </div>
     </div>
+  );
+}
+
+
+// ================= LIVE DEMO PREVIEW =================
+
+function DemoPreview({
+  width,
+  onResize,
+  onClose
+}) {
+  const [frameVersion, setFrameVersion] = useState(0);
+  const [resizing, setResizing] = useState(false);
+
+  const drawerRef = useRef(null);
+  const closeRef = useRef(null);
+  const dragRef = useRef(null);
+
+  useEffect(() => {
+    closeRef.current?.focus();
+
+    function handleEscape(e) {
+      if (e.key === "Escape") {
+        onClose();
+      }
+    }
+
+    document.addEventListener(
+      "keydown",
+      handleEscape
+    );
+
+    return () => {
+      document.removeEventListener(
+        "keydown",
+        handleEscape
+      );
+    };
+  }, [onClose]);
+
+  function clampWidth(value) {
+    return Math.min(640, Math.max(320, value));
+  }
+
+  function startResize(e) {
+    if (e.button !== 0) return;
+
+    e.preventDefault();
+
+    dragRef.current = {
+      x: e.clientX,
+      width: drawerRef.current.getBoundingClientRect().width
+    };
+
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setResizing(true);
+  }
+
+  function moveResize(e) {
+    if (!dragRef.current) return;
+
+    const difference =
+      dragRef.current.x - e.clientX;
+
+    const nextWidth =
+      dragRef.current.width + difference;
+
+    onResize(clampWidth(nextWidth));
+  }
+
+  function stopResize(e) {
+    dragRef.current = null;
+    setResizing(false);
+
+    if (
+      e.currentTarget.hasPointerCapture(e.pointerId)
+    ) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+  }
+
+  function resizeWithKeyboard(e) {
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      onResize(clampWidth(width + 24));
+    }
+
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      onResize(clampWidth(width - 24));
+    }
+
+    if (e.key === "Home") {
+      e.preventDefault();
+      onResize(320);
+    }
+
+    if (e.key === "End") {
+      e.preventDefault();
+      onResize(640);
+    }
+  }
+
+  return (
+    <aside
+      ref={drawerRef}
+      id="demo-preview"
+      aria-label="Live demo shop preview"
+      className={`preview-drawer ${
+        resizing ? "resizing" : ""
+      }`}
+    >
+
+      {/* RESIZE HANDLE */}
+
+      <div
+        className="preview-resize-handle"
+        role="separator"
+        tabIndex={0}
+        aria-label="Resize live preview"
+        aria-orientation="vertical"
+        aria-valuemin={320}
+        aria-valuemax={640}
+        aria-valuenow={width}
+        title="Drag to resize preview"
+        onPointerDown={startResize}
+        onPointerMove={moveResize}
+        onPointerUp={stopResize}
+        onPointerCancel={stopResize}
+        onLostPointerCapture={() => {
+          dragRef.current = null;
+          setResizing(false);
+        }}
+        onKeyDown={resizeWithKeyboard}
+      >
+        <span />
+      </div>
+
+      {/* PREVIEW HEADER */}
+
+      <div className="preview-header">
+
+        <div className="preview-heading">
+
+          <div className="preview-title">
+            <Icon name="panel" size={18} />
+            <strong>Live Preview</strong>
+          </div>
+
+          <div className="preview-scope">
+            <span className="preview-dot" />
+            Default · Production
+          </div>
+
+        </div>
+
+        <div className="preview-actions">
+
+          <button
+            type="button"
+            className="preview-icon-button"
+            title="Reload preview"
+            aria-label="Reload preview"
+            onClick={() => {
+              setFrameVersion(v => v + 1);
+            }}
+          >
+            <Icon name="refresh" size={17} />
+          </button>
+
+          <a
+            className="preview-icon-button"
+            href={DEMO_SHOP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Open demo shop in new tab"
+            aria-label="Open demo shop in new tab"
+          >
+            <Icon name="external" size={17} />
+          </a>
+
+          <button
+            ref={closeRef}
+            type="button"
+            className="preview-icon-button"
+            title="Close preview"
+            aria-label="Close preview"
+            onClick={onClose}
+          >
+            <Icon name="close" size={20} />
+          </button>
+
+        </div>
+
+      </div>
+
+      {/* INFORMATION */}
+
+      <div className="preview-info">
+        Change a feature flag to see its effect on
+        the actual demo shop.
+      </div>
+
+      {/* REAL DEMO SHOP */}
+
+      <div className="preview-frame-container">
+
+        <iframe
+          key={frameVersion}
+          className="preview-frame"
+          src={DEMO_SHOP_URL}
+          title="FlagDeck demo shop"
+          referrerPolicy="no-referrer"
+        />
+
+      </div>
+
+      {/* FOOTER */}
+
+      <div className="preview-footer">
+        <span className="preview-dot" />
+        Powered by the FlagDeck SDK
+      </div>
+
+    </aside>
   );
 }
 
@@ -516,8 +782,28 @@ function Dashboard({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewWidth, setPreviewWidth] = useState(420);
+
+  const previewButtonRef = useRef(null);
+
   const guard = useGuard(onAuthLost);
   const scope = `${project}:${env}`;
+
+  const previewAvailable = scope === DEMO_SCOPE;
+
+  const showingPreview =
+    previewOpen &&
+    previewAvailable &&
+    view === "flags";
+
+  const closePreview = useCallback(() => {
+    setPreviewOpen(false);
+
+    requestAnimationFrame(() => {
+      previewButtonRef.current?.focus();
+    });
+  }, []);
 
 
   // ================= LOAD PROJECTS =================
@@ -630,6 +916,7 @@ function Dashboard({
 
       setProject(saved.id);
       setEditing(null);
+      setPreviewOpen(false);
 
       if (data.createProject) {
         setEnv("development");
@@ -674,6 +961,7 @@ function Dashboard({
         </strong>
 
         <nav>
+
           {[
             ["flags", "Flags"],
             ["keys", "SDK keys"],
@@ -682,11 +970,28 @@ function Dashboard({
             <button
               key={key}
               className={view === key ? "tab on" : "tab"}
-              onClick={() => setView(key)}
+              onClick={() => {
+                setView(key);
+
+                if (key !== "flags") {
+                  setPreviewOpen(false);
+                }
+              }}
             >
               {label}
             </button>
           ))}
+
+          <a
+            className="tab demo-shop-link"
+            href={DEMO_SHOP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Demo Shop
+            <Icon name="external" size={15} />
+          </a>
+
         </nav>
 
         <div className="navbar-right">
@@ -725,7 +1030,13 @@ function Dashboard({
 
       </header>
 
-      <main>
+      <main
+        className={
+          showingPreview
+            ? "dashboard-main preview-open"
+            : "dashboard-main"
+        }
+      >
 
         {/* ================= WORKSPACE ================= */}
 
@@ -786,6 +1097,7 @@ function Dashboard({
               onChange={value => {
                 setProject(value);
                 setEditing(null);
+                setPreviewOpen(false);
               }}
             />
 
@@ -795,7 +1107,10 @@ function Dashboard({
               value={env}
               options={environments}
               disabled={busy}
-              onChange={setEnv}
+              onChange={value => {
+                setEnv(value);
+                setPreviewOpen(false);
+              }}
             />
 
           </div>
@@ -874,13 +1189,86 @@ function Dashboard({
 
         {projects.some(p => p.id === project) && (
           <>
+
             {view === "flags" && (
-              <FlagsView
-                key={scope}
-                scope={scope}
-                tick={tick}
-                onAuthLost={onAuthLost}
-              />
+
+              <div
+                className={
+                  showingPreview
+                    ? "flags-layout with-preview"
+                    : "flags-layout"
+                }
+                style={{
+                  "--preview-width": `${previewWidth}px`
+                }}
+              >
+
+                <div className="flags-content">
+
+                  <FlagsView
+                    key={scope}
+                    scope={scope}
+                    tick={tick}
+                    onAuthLost={onAuthLost}
+                    headerAction={
+                      <div className="preview-trigger-group">
+
+                        <button
+                          ref={previewButtonRef}
+                          type="button"
+                          className={`secondary preview-toggle ${
+                            showingPreview ? "active" : ""
+                          }`}
+                          disabled={!previewAvailable}
+                          aria-expanded={showingPreview}
+                          aria-controls={
+                            showingPreview
+                              ? "demo-preview"
+                              : undefined
+                          }
+                          title={
+                            previewAvailable
+                              ? "Toggle live demo preview"
+                              : "Available in Default → Production"
+                          }
+                          onClick={() => {
+                            if (showingPreview) {
+                              closePreview();
+                            } else {
+                              setPreviewOpen(true);
+                            }
+                          }}
+                        >
+                          <Icon name="panel" size={18} />
+
+                          {showingPreview
+                            ? "Hide Preview"
+                            : "Live Preview"}
+
+                        </button>
+
+                        {!previewAvailable && (
+                          <span className="preview-unavailable">
+                            Available in Default · Production
+                          </span>
+                        )}
+
+                      </div>
+                    }
+                  />
+
+                </div>
+
+                {showingPreview && (
+                  <DemoPreview
+                    width={previewWidth}
+                    onResize={setPreviewWidth}
+                    onClose={closePreview}
+                  />
+                )}
+
+              </div>
+
             )}
 
             {view === "keys" && (
@@ -899,6 +1287,7 @@ function Dashboard({
                 onAuthLost={onAuthLost}
               />
             )}
+
           </>
         )}
 

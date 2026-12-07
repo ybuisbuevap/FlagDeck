@@ -1,0 +1,531 @@
+
+/* ================= DEMO SHOP NAVIGATION ================= */
+
+.bar nav {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.demo-shop-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.demo-shop-link svg {
+  flex-shrink: 0;
+}
+
+.demo-shop-link:hover {
+  color: var(--nav-text);
+}
+
+
+/* ================= FLAGS HEADING ================= */
+
+.flags-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.flags-heading h2 {
+  margin: 0;
+}
+
+.preview-trigger-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.3rem;
+}
+
+button.preview-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 0.55rem;
+
+  padding: 0.55rem 0.9rem;
+
+  border-radius: 8px;
+
+  font-size: 0.9rem;
+  font-weight: 500;
+
+  white-space: nowrap;
+}
+
+button.preview-toggle.active {
+  background: var(--on-soft);
+  color: var(--on-text);
+  border-color: var(--on);
+}
+
+button.preview-toggle.active:hover {
+  background: var(--on-hover);
+  border-color: var(--on);
+}
+
+.preview-unavailable {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+
+/* ================= DASHBOARD LAYOUT ================= */
+
+.dashboard-main.preview-open {
+  max-width: 100rem;
+}
+
+.flags-layout {
+  display: grid;
+
+  grid-template-columns: minmax(0, 1fr);
+
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.flags-layout.with-preview {
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, min(var(--preview-width, 420px), 44%));
+}
+
+.flags-content {
+  min-width: 0;
+}
+
+.with-preview .flags-content {
+  container-name: flagdeck-flags;
+  container-type: inline-size;
+}
+
+
+/* ================= PREVIEW DRAWER ================= */
+
+.preview-drawer {
+  position: sticky;
+  top: 1rem;
+
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  min-height: 0;
+
+  height: min(760px, calc(100vh - 2rem));
+  height: min(760px, calc(100dvh - 2rem));
+
+  background: var(--card);
+
+  border: 1px solid var(--line);
+  border-radius: 12px;
+
+  box-shadow: var(--card-shadow);
+}
+
+
+/* ================= RESIZE HANDLE ================= */
+
+.preview-resize-handle {
+  position: absolute;
+
+  top: 0;
+  bottom: 0;
+  left: -9px;
+
+  width: 16px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: col-resize;
+
+  touch-action: none;
+  user-select: none;
+
+  z-index: 2;
+}
+
+.preview-resize-handle span {
+  width: 4px;
+  height: 48px;
+
+  background: var(--border);
+
+  border-radius: 10px;
+
+  transition:
+    background 0.2s,
+    height 0.2s;
+}
+
+.preview-resize-handle:hover span,
+.preview-resize-handle:focus-visible span,
+.preview-drawer.resizing
+.preview-resize-handle span {
+  height: 64px;
+  background: var(--on);
+}
+
+.preview-drawer.resizing {
+  user-select: none;
+}
+
+.preview-drawer.resizing .preview-frame {
+  pointer-events: none;
+}
+
+
+/* ================= PREVIEW HEADER ================= */
+
+.preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-shrink: 0;
+
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+
+  border-bottom: 1px solid var(--line);
+}
+
+.preview-heading {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+
+  gap: 0.35rem;
+}
+
+.preview-title {
+  display: flex;
+  align-items: center;
+
+  gap: 0.5rem;
+
+  font-size: 0.95rem;
+}
+
+.preview-title svg {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+.preview-scope {
+  display: flex;
+  align-items: center;
+
+  gap: 0.45rem;
+
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.preview-dot {
+  display: inline-block;
+
+  width: 7px;
+  height: 7px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+  background: var(--on);
+}
+
+
+/* ================= PREVIEW ACTIONS ================= */
+
+.preview-actions {
+  display: flex;
+  align-items: center;
+
+  gap: 0.25rem;
+}
+
+.preview-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 32px;
+  height: 32px;
+
+  flex-shrink: 0;
+
+  background: transparent;
+  color: var(--muted);
+
+  border: 1px solid transparent;
+  border-radius: 7px;
+
+  text-decoration: none;
+
+  cursor: pointer;
+
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.preview-icon-button:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+
+/* ================= PREVIEW INFORMATION ================= */
+
+.preview-info {
+  flex-shrink: 0;
+
+  padding: 0.7rem 1rem;
+
+  color: var(--muted);
+  background: var(--surface);
+
+  font-size: 0.8rem;
+  line-height: 1.5;
+
+  border-bottom: 1px solid var(--line);
+}
+
+
+/* ================= EMBEDDED SHOP ================= */
+
+.preview-frame-container {
+  flex: 1;
+
+  display: flex;
+  flex-direction: column;
+
+  min-height: 0;
+  min-width: 0;
+
+  overflow: hidden;
+
+  background: #ffffff;
+}
+
+.preview-frame {
+  display: block;
+
+  flex: 1;
+
+  width: 100%;
+  height: 100%;
+
+  min-height: 0;
+  min-width: 0;
+
+  border: none;
+
+  background: #ffffff;
+}
+
+
+/* ================= PREVIEW FOOTER ================= */
+
+.preview-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  gap: 0.45rem;
+
+  padding: 0.65rem 1rem;
+
+  color: var(--muted);
+  font-size: 0.75rem;
+
+  border-top: 1px solid var(--line);
+}
+
+
+/* ================= ADAPT FLAG EDITORS ================= */
+
+/*
+  These rules depend on the available width
+  of the flags panel, not the browser width.
+
+  They only apply when the preview is open.
+*/
+
+@container flagdeck-flags (max-width: 720px) {
+
+  .summary {
+    grid-template-columns:
+      auto minmax(0, 1fr);
+  }
+
+  .rollout,
+  .meta {
+    grid-column: 2;
+    text-align: left;
+  }
+
+  .editor .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .desc {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .check {
+    flex-wrap: wrap;
+  }
+
+  .create input {
+    min-width: 0;
+    flex: 1 1 10rem;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+  }
+
+}
+
+
+/* ================= NAVBAR RESPONSIVENESS ================= */
+
+@media (max-width: 1100px) {
+
+  .bar {
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .bar nav {
+    gap: 0.25rem;
+  }
+
+  .tab {
+    padding: 0.45rem 0.7rem;
+  }
+
+}
+
+
+/* ================= MOBILE FULLSCREEN PREVIEW ================= */
+
+@media (max-width: 960px) {
+
+  .dashboard-main.preview-open {
+    max-width: 72rem;
+  }
+
+  .flags-layout.with-preview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .preview-drawer {
+    position: fixed;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+
+    max-height: none;
+
+    z-index: 1000;
+
+    border: none;
+    border-radius: 0;
+  }
+
+  .preview-resize-handle {
+    display: none;
+  }
+
+  .preview-header {
+    padding: 1rem;
+  }
+
+  .preview-icon-button {
+    width: 38px;
+    height: 38px;
+  }
+
+  .preview-info {
+    padding: 0.75rem 1rem;
+  }
+
+  body:has(.preview-drawer) {
+    overflow: hidden;
+  }
+
+  body:has(.preview-drawer) .bar,
+  .preview-open .scopebar,
+  .preview-open .flags-content,
+  .preview-open > .error {
+    visibility: hidden;
+  }
+
+}
+
+
+/* ================= SMALL SCREENS ================= */
+
+@media (max-width: 480px) {
+
+  .flags-heading {
+    gap: 0.5rem;
+  }
+
+  button.preview-toggle {
+    font-size: 0.8rem;
+    padding: 0.5rem 0.7rem;
+  }
+
+  .preview-trigger-group {
+    align-items: flex-start;
+  }
+
+  .demo-shop-link {
+    gap: 0.3rem;
+  }
+
+  .preview-footer {
+    padding-bottom:
+      max(0.65rem, env(safe-area-inset-bottom));
+  }
+
+}
+
+
+/* ================= REDUCED MOTION ================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .preview-resize-handle span,
+  .preview-icon-button {
+    transition: none;
+  }
+
+}
