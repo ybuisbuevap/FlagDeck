@@ -371,3 +371,18 @@ FlagDeck/
 - Persistent SDK snapshot caching.
 - Distributed Socket.IO coordination using Redis.
 - Feature usage analytics.
+
+
+## Live Demo
+
+| Service | URL |
+|---|---|
+| Admin Dashboard | [Open Dashboard](https://flagdeck-app.vercel.app) |
+| Demo Shop | [Open Demo Shop](https://flagdeck-demo-shop.onrender.com) |
+| Backend Health | [API Status](https://flagdeck.onrender.com/health) |
+
+The dashboard requires administrator authentication.
+The demo shop is publicly accessible.
+
+Note: Render free-tier services may experience cold starts
+after periods of inactivity.
